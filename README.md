@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/header.svg" width="100%" alt="Hamza Balala — Software Engineer" />
+  <img src="assets/header.svg" width="100%" alt="Pixel-art coding workspace at sunset with a laptop, coffee, plants and a city view — Hamza Balala, Software Engineer" />
 </div>
 
 ## About

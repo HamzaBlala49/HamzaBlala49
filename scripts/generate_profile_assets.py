@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate the pixel-art header used by the GitHub profile README.
 
-The portrait is the profile's avatar (assets/avatar.png), framed and paired
-with a small pixel typeface. Everything else on the profile stays text-first.
+A wide coding desk at sunset: window, laptop, coffee, plants and a tiny
+pixel caption underneath. Everything else on the profile stays text-first.
 
 Usage:
     python3 scripts/generate_profile_assets.py
@@ -10,7 +10,7 @@ Usage:
 
 from __future__ import annotations
 
-import base64
+import random
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -170,99 +170,251 @@ class Canvas:
 
 
 def build_header() -> None:
-    width, height = 1200, 300
-    canvas = Canvas(width, height, BG_TOP)
+    width, height = 1200, 360
+    canvas = Canvas(width, height, "#080411")
+    rng = random.Random(12)
 
-    # Vertical wash: five quiet bands instead of a flat black box.
-    for index, color in enumerate(["#090512", "#0B0717", "#0E091D", "#110A22", "#140B27"]):
-        canvas.rect(0, index * 60, width, 60, color)
+    scale = 2
 
-    # Pixel stars. Sparse on the left, a little livelier on the right.
-    stars = [
-        (30, 34, LAVENDER, 0.35, 2), (92, 18, CYAN, 0.30, 1), (180, 26, PINK, 0.25, 1),
-        (286, 32, LAVENDER, 0.30, 1), (380, 22, LAVENDER_LIGHT, 0.25, 1),
-        (470, 38, CYAN, 0.22, 1), (560, 24, LAVENDER, 0.30, 1), (666, 30, PINK, 0.22, 1),
-        (760, 20, LAVENDER_LIGHT, 0.30, 1), (856, 42, LAVENDER, 0.22, 1),
-        (980, 58, CYAN, 0.40, 2), (1050, 26, LAVENDER, 0.40, 1),
-        (1120, 74, PINK, 0.30, 1), (1160, 40, LAVENDER_LIGHT, 0.35, 1),
-        (1010, 148, LAVENDER, 0.30, 1), (1084, 186, CYAN, 0.28, 1),
-        (1144, 226, LAVENDER, 0.40, 2), (1040, 252, PINK, 0.30, 1),
-        (300, 278, LAVENDER, 0.25, 1), (720, 272, LAVENDER_LIGHT, 0.20, 1),
+    def s(x: int, y: int, w: int, h: int, color: str, opacity: float = 1.0) -> None:
+        canvas.rect(x * scale, y * scale, w * scale, h * scale, color, opacity)
+
+    # ----- room and window -------------------------------------------------
+    s(0, 0, 600, 140, "#0A0714")
+    s(14, 8, 572, 110, "#0B0716")
+    s(14, 8, 572, 2, "#2B1A4C")
+    s(14, 8, 2, 110, "#2B1A4C")
+    s(584, 8, 2, 110, "#2B1A4C")
+    s(20, 14, 560, 98, "#1B1240")
+
+    bands = [
+        (14, 28, "#1A1140"), (28, 42, "#271A52"), (42, 54, "#3D2368"),
+        (54, 66, "#5E2E7D"), (66, 76, "#8C3B8B"), (76, 84, "#BC4D90"),
+        (84, 90, "#E05F8E"), (90, 96, "#FF7D7A"), (96, 100, "#FFA45C"),
+        (100, 106, "#FFC766"), (106, 112, "#FFD98E"),
     ]
-    for sx, sy, color, opacity, size in stars:
-        canvas.rect(sx, sy, size, size, color, opacity)
-        if size == 2:
-            canvas.rect(sx - 1, sy + 1, 4, 1, color, opacity * 0.5)
-            canvas.rect(sx + 1, sy - 1, 1, 4, color, opacity * 0.5)
+    for top, bottom, color in bands:
+        s(20, top, 560, bottom - top, color)
+    for index, (_, bottom, _) in enumerate(bands[:-1]):
+        next_color = bands[index + 1][2]
+        for x in range(20, 580, 4):
+            if (x // 4 + index) % 3 == 0:
+                s(x, bottom - 1, 2, 1, next_color, 0.45)
 
-    # A soft pixel halo behind the portrait.
-    for ring, opacity in [(9, 0.035), (7, 0.045), (5, 0.06)]:
-        canvas.rect(56 - ring * 8, 50 - ring * 8, 200 + ring * 16, 200 + ring * 16, PURPLE, opacity)
+    # Stars.
+    for _ in range(36):
+        x = rng.randrange(22, 578, 2)
+        y = rng.randrange(16, 48, 2)
+        color = rng.choice([GOLD, WHITE, PINK, CYAN])
+        s(x, y, 1, 1, color, rng.choice([0.35, 0.5, 0.7]))
+        if rng.random() < 0.15:
+            s(x - 1, y, 1, 1, color, 0.2)
 
-    # Portrait frame.
-    canvas.rect(56, 50, 200, 200, FRAME_DARK)
-    canvas.rect(56, 50, 200, 3, BORDER)
-    canvas.rect(56, 247, 200, 3, BORDER)
-    canvas.rect(56, 50, 3, 200, BORDER)
-    canvas.rect(253, 50, 3, 200, BORDER)
-    canvas.rect(60, 54, 192, 192, "#0F0A1C")
-    canvas.rect(60, 54, 192, 2, PURPLE)
-    canvas.rect(60, 244, 192, 2, PURPLE)
-    canvas.rect(60, 54, 2, 192, PURPLE)
-    canvas.rect(250, 54, 2, 192, PURPLE)
+    # Sun with a soft pixel halo.
+    sun_x, sun_y, radius = 300, 42, 16
+    for cy in range(sun_y - radius - 5, sun_y + radius + 6):
+        for cx in range(sun_x - radius - 5, sun_x + radius + 6):
+            if not (20 <= cx < 580 and 14 <= cy < 112):
+                continue
+            distance = ((cx - sun_x) ** 2 + (cy - sun_y) ** 2) ** 0.5
+            if radius + 3 <= distance < radius + 5:
+                s(cx, cy, 1, 1, "#FF8A5B", 0.08)
+            elif radius + 1 <= distance < radius + 3:
+                s(cx, cy, 1, 1, "#FFB703", 0.16)
+            elif distance < radius:
+                color = "#FFE066" if distance < radius - 6 else "#FFC94A"
+                s(cx, cy, 1, 1, color)
 
-    # Corner brackets on the frame.
-    for x, y, w, h in [
-        (56, 50, 22, 4), (56, 50, 4, 22),
-        (234, 50, 22, 4), (252, 50, 4, 22),
-        (56, 246, 22, 4), (56, 228, 4, 22),
-        (234, 246, 22, 4), (252, 228, 4, 22),
+    # Clouds.
+    for cx, cy in [(66, 32), (206, 26), (462, 30), (524, 42)]:
+        s(cx, cy, 26, 2, "#FFC1D9", 0.22)
+        s(cx + 6, cy - 2, 14, 2, "#FFC1D9", 0.22)
+        s(cx - 2, cy + 2, 32, 1, "#FFC1D9", 0.15)
+
+    # Distant mountains.
+    for left, top, w in [(20, 92, 46), (74, 86, 32), (118, 94, 46), (182, 88, 34),
+                         (232, 94, 38), (286, 90, 30), (332, 94, 46), (392, 88, 34),
+                         (438, 94, 36), (488, 88, 34), (526, 94, 48)]:
+        for row in range(top, 104, 2):
+            inset = int((row - top) * 0.55)
+            s(left + inset, row, max(2, w - inset * 2), 2, "#2A1B4E", 0.9)
+
+    # The city.
+    back = [
+        (22, 64, 24), (48, 52, 18), (68, 60, 26), (96, 48, 20), (118, 58, 22),
+        (142, 48, 26), (170, 60, 18), (190, 56, 24), (216, 62, 16), (234, 46, 24),
+        (260, 54, 20), (282, 64, 18), (302, 50, 24), (328, 60, 20), (350, 48, 24),
+        (376, 58, 18), (396, 50, 24), (422, 62, 18), (442, 54, 22), (466, 64, 16),
+        (484, 48, 26), (512, 58, 20), (534, 50, 22), (558, 62, 20),
+    ]
+    front = [
+        (26, 82, 16), (46, 76, 12), (62, 84, 18), (84, 78, 14), (102, 88, 12),
+        (118, 80, 16), (138, 86, 12), (154, 78, 18), (176, 90, 12), (192, 82, 16),
+        (212, 88, 12), (230, 80, 16), (250, 90, 14), (268, 84, 14), (286, 88, 12),
+        (304, 80, 18), (326, 88, 14), (344, 82, 16), (364, 90, 12), (380, 84, 16),
+        (400, 90, 14), (418, 82, 16), (438, 88, 12), (454, 80, 18), (476, 90, 14),
+        (494, 84, 16), (514, 90, 12), (530, 82, 18), (552, 88, 14), (564, 84, 16),
+    ]
+    lit = [CYAN, PINK, GOLD, PURPLE, "#7BE0B4"]
+    for x, top, w in back:
+        s(x, top, w, 104 - top, "#1A1438")
+        s(x, top, w, 1, "#241C4A")
+        for wx in range(x + 2, x + w - 1, 3):
+            for wy in range(top + 3, 102, 4):
+                if rng.random() < 0.18:
+                    s(wx, wy, 1, 1, rng.choice(lit), 0.30)
+    for x, top, w in front:
+        s(x, top, w, 104 - top, "#100D24")
+        s(x, top, w, 1, "#1A1438")
+        for wx in range(x + 2, x + w - 1, 3):
+            for wy in range(top + 3, 102, 3):
+                if rng.random() < 0.36:
+                    s(wx, wy, 1, 1, rng.choice(lit), 0.88)
+                elif rng.random() < 0.20:
+                    s(wx, wy, 1, 1, "#2A2350")
+
+    # A rooftop antenna and a small neon sign.
+    s(245, 32, 2, 14, "#3A2F63")
+    s(244, 30, 4, 2, "#FF4D6D")
+    s(510, 56, 26, 16, PINK, 0.10)
+    s(514, 58, 18, 10, PINK)
+    for px, py in [(517, 60), (521, 60), (525, 60), (517, 64), (525, 64), (521, 63)]:
+        s(px, py, 2, 1, "#FFE3F2")
+
+    # Window mullions.
+    for mx in (190, 410):
+        s(mx, 14, 2, 98, "#0B0716")
+        s(mx, 14, 1, 98, "#2A1B4E", 0.45)
+
+    # ----- desk ------------------------------------------------------------
+    s(0, 104, 600, 8, "#4A3A6E")
+    s(0, 104, 600, 1, "#7A67AB")
+    s(0, 112, 600, 20, "#241A3E")
+    s(0, 132, 600, 4, "#130E24")
+    s(0, 136, 600, 4, "#090512")
+    s(240, 104, 120, 2, CYAN, 0.06)
+    s(350, 104, 80, 2, PINK, 0.05)
+
+    mint = "#06D6A0"
+    green = "#7BE0B4"
+
+    # Plant.
+    s(62, 94, 28, 12, "#C46A3C")
+    s(60, 92, 32, 3, "#E08A55")
+    s(64, 94, 24, 1, "#7A3B1E")
+    for sx, sy, sh in [(73, 82, 12), (79, 74, 20), (67, 78, 16), (86, 82, 12)]:
+        s(sx, sy, 2, sh, "#1F6B4D")
+    for lx, ly, lw, lh, color in [
+        (58, 86, 5, 3, mint), (64, 78, 5, 4, green), (68, 84, 5, 3, mint),
+        (72, 70, 5, 5, mint), (77, 62, 5, 6, green), (82, 70, 5, 5, mint),
+        (87, 78, 5, 4, green), (90, 86, 5, 3, mint), (62, 68, 4, 4, green),
+        (84, 58, 4, 4, mint), (56, 94, 5, 2, green),
     ]:
-        canvas.rect(x, y, w, h, LAVENDER)
+        s(lx, ly, lw, lh, color)
 
-    with open(ASSETS / "avatar.jpg", "rb") as handle:
-        avatar_data = base64.b64encode(handle.read()).decode("ascii")
-    canvas.raw(
-        f'<image x="62" y="56" width="188" height="188" '
-        f'href="data:image/jpeg;base64,{avatar_data}" />'
-    )
+    # A few books.
+    s(104, 103, 42, 3, "#3A2C6E")
+    s(104, 103, 42, 1, "#6B5A96")
+    s(108, 100, 34, 3, CYAN)
+    s(108, 100, 34, 1, "#A8E8FF")
+    s(112, 97, 26, 3, PINK)
+    s(112, 97, 26, 1, "#FFD1E3")
+    s(146, 101, 2, 2, GOLD)
+    s(148, 100, 1, 1, GOLD)
 
-    # Small accent pixels around the portrait.
-    canvas.rect(270, 62, 5, 5, CYAN)
-    canvas.rect(40, 230, 5, 5, PINK)
+    # Notebook and a small succulent on the right.
+    s(420, 103, 46, 3, "#1B1033")
+    s(420, 100, 46, 3, PURPLE)
+    s(420, 100, 46, 1, LAVENDER)
+    s(438, 97, 10, 2, GOLD)
+    s(520, 101, 24, 5, "#C46A3C")
+    s(518, 99, 28, 2, "#E08A55")
+    s(526, 94, 3, 5, "#1F6B4D")
+    for lx, ly, lw, lh, color in [(520, 92, 5, 3, green), (526, 90, 5, 4, mint),
+                                   (534, 94, 5, 3, green), (530, 96, 4, 2, mint)]:
+        s(lx, ly, lw, lh, color)
 
-    # Name block.
-    canvas.rect(316, 74, 9, 9, CYAN)
-    canvas.text(334, 68, "SOFTWARE ENGINEER", 3, LAVENDER)
+    # Laptop.
+    s(240, 50, 120, 64, CYAN, 0.04)
+    s(246, 56, 108, 56, CYAN, 0.04)
+    s(260, 62, 80, 44, CYAN)
+    s(262, 64, 76, 40, "#08101F")
+    s(262, 64, 76, 4, "#101A33")
+    s(263, 65, 10, 2, CYAN)
+    s(275, 65, 10, 2, PINK)
+    s(287, 65, 10, 2, GOLD)
+    s(262, 68, 7, 36, "#0B1428")
+    for index, y in enumerate(range(71, 102, 3)):
+        s(264, y, 1, 1, LAVENDER, 0.35)
+        s(267, y, 1, 1, MUTED, 0.30)
+    code = [
+        (71, [(272, 12, CYAN), (288, 9, PINK), (300, 14, mint)]),
+        (74, [(276, 18, GOLD), (297, 10, PURPLE)]),
+        (77, [(272, 8, mint), (283, 15, CYAN), (301, 12, PINK)]),
+        (80, [(280, 20, PURPLE), (303, 10, GOLD)]),
+        (83, [(272, 14, CYAN), (289, 18, PINK)]),
+        (86, [(276, 10, GOLD), (289, 20, mint), (312, 8, CYAN)]),
+        (89, [(284, 16, PURPLE), (303, 14, GOLD)]),
+        (92, [(272, 12, CYAN), (287, 10, PINK), (300, 15, mint)]),
+        (95, [(278, 18, GOLD), (299, 12, PURPLE), (314, 8, CYAN)]),
+        (98, [(272, 10, mint), (285, 20, CYAN)]),
+        (101, [(282, 12, PINK), (297, 14, GOLD)]),
+    ]
+    for y, segments in code:
+        for x, w, color in segments:
+            s(x, y, w, 1, color)
+    s(330, 98, 2, 4, WHITE)
+    s(250, 106, 100, 5, "#4A5178")
+    s(250, 106, 100, 1, "#7C86B8")
+    for kx in range(260, 331, 4):
+        s(kx, 108, 1, 1, "#1B2340")
+        s(kx + 1, 110, 1, 1, "#1B2340")
+    s(288, 109, 20, 2, "#2A3355")
+    s(296, 106, 8, 1, GOLD)
 
-    first = canvas.text(316, 106, "HAMZA", 9, WHITE, shadow="#1A0E33", shadow_offset=4)
-    canvas.text(316 + first + 6 * 9, 106, "BALALA", 9, LAVENDER_LIGHT, shadow="#1A0E33", shadow_offset=4)
+    # Coffee.
+    s(352, 105, 38, 2, "#2B2147")
+    s(352, 105, 38, 1, "#4A3A6E")
+    s(358, 91, 20, 14, PINK)
+    s(356, 89, 24, 3, "#FFD1E3")
+    s(380, 94, 5, 2, PINK)
+    s(384, 96, 1, 5, PINK)
+    s(380, 101, 5, 2, PINK)
+    for hx, hy in [(363, 94), (365, 94), (367, 94), (363, 95), (364, 95), (365, 95),
+                   (366, 95), (367, 95), (364, 96), (365, 96), (366, 96), (365, 97)]:
+        s(hx, hy, 1, 1, GOLD)
+    for sx, sy, sh, opacity in [(362, 84, 4, 0.40), (366, 79, 5, 0.32),
+                                 (371, 83, 3, 0.26), (359, 78, 2, 0.20)]:
+        s(sx, sy, 1, sh, "#FFE9F4", opacity)
 
-    # Hairline under the name.
-    canvas.rect(316, 190, 640, 2, BORDER)
-    canvas.rect(316, 190, 72, 2, PURPLE)
-    canvas.rect(396, 190, 12, 2, CYAN)
-    canvas.rect(416, 190, 12, 2, PINK)
+    # ----- caption ---------------------------------------------------------
+    canvas.rect(0, 280, width, 2, "#2B1A4C")
+    for index, color in enumerate(["#0A0714", "#0B0718", "#0D081D"]):
+        canvas.rect(0, 282 + index * 26, width, 26, color)
 
-    # Location and focus.
-    canvas.text(316, 210, "MUKALLA, YEMEN", 2, MUTED)
-    canvas.rect(492, 218, 5, 5, PURPLE)
-    canvas.text(510, 210, "BUILDING RELIABLE WEB PRODUCTS", 2, MUTED_LIGHT)
+    name_gap = 36
+    first_w = canvas.text_width("HAMZA", 6)
+    second_w = canvas.text_width("BALALA", 6)
+    name_x = (width - (first_w + name_gap + second_w)) // 2
+    canvas.text(name_x, 292, "HAMZA", 6, WHITE, shadow="#05030A", shadow_offset=3)
+    canvas.text(name_x + first_w + name_gap, 292, "BALALA", 6, LAVENDER_LIGHT,
+                shadow="#05030A", shadow_offset=3)
 
-    # Right-side embers to balance the composition.
-    canvas.rect(1000, 82, 6, 6, GOLD, 0.75)
-    canvas.rect(1010, 92, 3, 3, GOLD, 0.45)
-    canvas.rect(986, 96, 3, 3, GOLD, 0.35)
-    canvas.rect(1128, 122, 4, 4, LAVENDER, 0.55)
-    canvas.rect(1052, 168, 3, 3, PINK, 0.45)
-    canvas.rect(1170, 198, 4, 4, CYAN, 0.40)
-    canvas.rect(1090, 246, 3, 3, LAVENDER, 0.40)
+    role = "SOFTWARE ENGINEER"
+    location = "MUKALLA, YEMEN"
+    role_w = canvas.text_width(role, 2)
+    location_w = canvas.text_width(location, 2)
+    subtitle_width = role_w + 12 + 5 + 12 + location_w
+    subtitle_x = (width - subtitle_width) // 2
+    canvas.text(subtitle_x, 340, role, 2, LAVENDER)
+    canvas.rect(subtitle_x + role_w + 12, 345, 5, 5, PURPLE)
+    canvas.text(subtitle_x + role_w + 12 + 5 + 12, 340, location, 2, MUTED)
 
-    # A restrained frame around the whole header.
-    canvas.rect(0, 0, width, 2, BORDER)
-    canvas.rect(0, height - 2, width, 2, BORDER)
-    canvas.rect(0, 0, 2, height, BORDER)
-    canvas.rect(width - 2, 0, 2, height, BORDER)
+    # Frame.
+    canvas.rect(0, 0, width, 2, "#1B1033")
+    canvas.rect(0, height - 2, width, 2, "#1B1033")
+    canvas.rect(0, 0, 2, height, "#1B1033")
+    canvas.rect(width - 2, 0, 2, height, "#1B1033")
     for index, color in enumerate([PURPLE, CYAN, PINK]):
         canvas.rect(2 + index * 16, 2, 16, 3, color)
         canvas.rect(width - 2 - (index + 1) * 16, height - 5, 16, 3, color)
