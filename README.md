@@ -11,7 +11,6 @@ I'm currently building open-source tooling that makes software delivery safer.
 ## Selected Work
 
 - **[react-compat-check](https://github.com/HamzaBlala49/react-compat-check)** — Pre-flight compatibility checks for React upgrades. Published on npm.
-- **[visto-ai](https://github.com/HamzaBlala49/visto-ai)** — A self-hosted AI pull-request reviewer that flags defects with reproducible evidence.
 
 More projects on [GitHub](https://github.com/HamzaBlala49?tab=repositories).
 
@@ -19,4 +18,4 @@ More projects on [GitHub](https://github.com/HamzaBlala49?tab=repositories).
 
 Open to remote roles and select collaborations.
 
-[Email](mailto:hamzaomarblala@gmail.com) · [LinkedIn](https://linkedin.com/in/hamza-omar-balala) · [Portfolio](https://hamzaomarbalala.vercel.app) · [GitHub](https://github.com/HamzaBlala49)
+[Email](mailto:hamzaomarblala@gmail.com) · [LinkedIn](https://linkedin.com/in/hamza-omar-balala) · [GitHub](https://github.com/HamzaBlala49)
